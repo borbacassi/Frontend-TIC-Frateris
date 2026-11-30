@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router";
+import { AvisoProvider } from "./Aviso";
 
 const itens = [
   { para: "/", rotulo: "Visão geral", fim: true },
@@ -9,6 +10,7 @@ const itens = [
 // O menu fica fixo; a área central troca conforme a rota (Outlet).
 export default function Layout() {
   return (
+    <AvisoProvider>
     <div className="min-h-screen lg:flex">
       <aside className="bg-fr-azul text-white lg:flex lg:min-h-screen lg:w-64 lg:flex-col">
         <div className="flex items-center gap-3 px-6 py-5">
@@ -45,5 +47,6 @@ export default function Layout() {
         </div>
       </main>
     </div>
+    </AvisoProvider>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { listarMembros, removerMembro } from "../api";
 import type { Membro } from "../tipos";
+import { useAviso } from "./Aviso";
 import Estado from "./Estado";
 import ItemMembro from "./ItemMembro";
 
@@ -15,6 +16,7 @@ export default function Membros() {
   const [removendo, setRemovendo] = useState(false);
   const [busca, setBusca] = useState("");
   const [status, setStatus] = useState("");
+  const avisar = useAviso();
 
   useEffect(() => {
     listarMembros()
@@ -24,11 +26,14 @@ export default function Membros() {
   }, []);
 
   async function onRemover(id: string) {
+    const nome = membros.find((m) => m.id === id)?.pessoa.nome ?? "este membro";
+    if (!window.confirm(`Remover ${nome}? Essa ação não pode ser desfeita.`)) return;
     setErroAcao(null);
     setRemovendo(true);
     try {
       await removerMembro(id);
       setMembros((atual) => atual.filter((m) => m.id !== id)); // sem alterar o array existente
+      avisar("Membro removido com sucesso.");
     } catch (e) {
       setErroAcao((e as Error).message); // ex.: 409 quando o membro tem vínculos
     } finally {

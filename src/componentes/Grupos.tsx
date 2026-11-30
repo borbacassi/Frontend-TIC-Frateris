@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { atualizarGrupo, criarGrupo, listarGrupos, listarUsuarios, removerGrupo } from "../api";
 import type { Grupo, GrupoEntrada, Usuario } from "../tipos";
+import { useAviso } from "./Aviso";
 import Estado from "./Estado";
 import FormGrupo from "./FormGrupo";
 
@@ -14,6 +15,7 @@ export default function Grupos() {
   const [erro, setErro] = useState<string | null>(null);
   const [erroAcao, setErroAcao] = useState<string | null>(null);
   const [editando, setEditando] = useState<Grupo | null>(null);
+  const avisar = useAviso();
 
   useEffect(() => {
     Promise.all([listarGrupos(), listarUsuarios()])
@@ -29,6 +31,7 @@ export default function Grupos() {
     const novo = await criarGrupo(dados);
     // o POST devolve o grupo sem a lista de participações: um grupo novo não tem membros ainda
     setGrupos((atual) => [...atual, { ...novo, participacoes: [] }].sort(porNome));
+    avisar("Grupo criado com sucesso.");
   }
 
   async function onAtualizar(dados: GrupoEntrada) {
@@ -36,13 +39,17 @@ export default function Grupos() {
     const atualizado = await atualizarGrupo(editando.id, dados);
     setGrupos((atual) => atual.map((g) => (g.id === atualizado.id ? atualizado : g)).sort(porNome));
     setEditando(null);
+    avisar("Grupo atualizado com sucesso.");
   }
 
   async function onRemover(id: string) {
+    const nome = grupos.find((g) => g.id === id)?.nome ?? "este grupo";
+    if (!window.confirm(`Remover o grupo ${nome}? Essa ação não pode ser desfeita.`)) return;
     setErroAcao(null);
     try {
       await removerGrupo(id);
       setGrupos((atual) => atual.filter((g) => g.id !== id));
+      avisar("Grupo removido com sucesso.");
     } catch (e) {
       setErroAcao((e as Error).message); // 409: o grupo ainda tem membros vinculados
     }

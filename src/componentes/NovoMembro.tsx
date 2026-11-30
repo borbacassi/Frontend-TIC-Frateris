@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { criarMembro, listarUsuarios } from "../api";
 import type { MembroEntrada, Usuario } from "../tipos";
+import { useAviso } from "./Aviso";
 import Estado from "./Estado";
 import FormMembro from "./FormMembro";
 
@@ -10,6 +11,7 @@ export default function NovoMembro() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const navegar = useNavigate();
+  const avisar = useAviso();
 
   useEffect(() => {
     listarUsuarios()
@@ -20,6 +22,7 @@ export default function NovoMembro() {
 
   async function onCriar(dados: MembroEntrada) {
     await criarMembro(dados);
+    avisar("Membro cadastrado com sucesso.");
     navegar("/membros"); // depois de salvar, volta para a lista
   }
 

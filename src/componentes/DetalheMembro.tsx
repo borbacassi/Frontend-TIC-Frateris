@@ -11,12 +11,14 @@ import {
 } from "../api";
 import { dataBR, hoje, rotuloStatus } from "../formatar";
 import type { Grupo, Membro, MembroEntrada, Usuario } from "../tipos";
+import { useAviso } from "./Aviso";
 import Estado from "./Estado";
 import FormMembro from "./FormMembro";
 
 export default function DetalheMembro() {
   const { id } = useParams(); // useParams devolve texto
   const navegar = useNavigate();
+  const avisar = useAviso();
   const [membro, setMembro] = useState<Membro | null>(null);
   const [grupos, setGrupos] = useState<Grupo[]>([]);
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -50,13 +52,16 @@ export default function DetalheMembro() {
     const atualizado = await atualizarMembro(membro.id, dados);
     setMembro(atualizado);
     setEditando(false);
+    avisar("Membro atualizado com sucesso.");
   }
 
   async function onRemover() {
     if (!membro) return;
+    if (!window.confirm(`Remover ${membro.pessoa.nome}? Essa ação não pode ser desfeita.`)) return;
     setErroAcao(null);
     try {
       await removerMembro(membro.id);
+      avisar("Membro removido com sucesso.");
       navegar("/membros");
     } catch (e) {
       setErroAcao((e as Error).message);
@@ -72,6 +77,7 @@ export default function DetalheMembro() {
       await vincularMembroAoGrupo({ membroId: membro.id, grupoId, dataEntrada });
       setMembro(await buscarMembro(membro.id)); // recarrega para trazer o grupo no include
       setGrupoId("");
+      avisar("Membro adicionado ao grupo.");
     } catch (err) {
       setErroAcao((err as Error).message);
     } finally {
@@ -85,6 +91,7 @@ export default function DetalheMembro() {
     try {
       await removerParticipacao(participacaoId);
       setMembro({ ...membro, participacoes: membro.participacoes.filter((p) => p.id !== participacaoId) });
+      avisar("Vínculo com o grupo removido.");
     } catch (err) {
       setErroAcao((err as Error).message);
     }
