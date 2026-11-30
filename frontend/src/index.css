@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-fr-azul: #062d5b;
+  --color-fr-azul-claro: #3566a1;
+  --color-fr-dourado: #e09e13;
+  --color-fr-fundo: #fbf9f8;
+}
+
+body {
+  background: var(--color-fr-fundo);
+  color: #1f2937;
+}
