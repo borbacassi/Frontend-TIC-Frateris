@@ -4,7 +4,10 @@ Sistema web para centralizar o cadastro de membros, os grupos de formação e, n
 
 Projeto da Unidade Curricular de Extensão (UCE) de **Paradigmas de Programação II** — Engenharia de Software, Uni-FACEF Centro Universitário Municipal de Franca.
 
-Este guia explica, passo a passo, como instalar e executar o sistema completo: **banco de dados (PostgreSQL)**, **backend (API)** e **frontend (interface web)**.
+Este guia explica, passo a passo, como instalar e executar o sistema completo: **banco de dados (PostgreSQL)**, **backend (API)** e **frontend (interface web)**, de **duas formas**:
+
+- **Forma A — tudo rodando localmente**, com o frontend em `http://localhost:5173`.
+- **Forma B — frontend no GitHub Pages**, aberto pelo endereço `github.io`, com o banco e o backend rodando na sua máquina.
 
 ---
 
@@ -19,9 +22,9 @@ Este guia explica, passo a passo, como instalar e executar o sistema completo: *
    - [5.2 Banco de dados](#52-banco-de-dados)
    - [5.3 Backend](#53-backend)
    - [5.4 Criar o primeiro usuário](#54-criar-o-primeiro-usuário)
-   - [5.5 Frontend](#55-frontend)
-   - [5.6 Resumo: ordem de execução](#56-resumo-ordem-de-execução)
-   - [5.7 Alternativa: frontend publicado no GitHub Pages](#57-alternativa-frontend-publicado-no-github-pages-backend-local)
+   - [5.5 Frontend (Forma A)](#55-frontend-forma-a)
+   - [5.6 Resumo: ordem de execução (Forma A)](#56-resumo-ordem-de-execução-forma-a)
+   - [5.7 Forma B: frontend no GitHub Pages (github.io)](#57-forma-b-frontend-publicado-no-github-pages-githubio-backend-local)
 6. [Variáveis de ambiente](#6-variáveis-de-ambiente)
 7. [Scripts disponíveis](#7-scripts-disponíveis)
 8. [O que o sistema oferece hoje](#8-o-que-o-sistema-oferece-hoje)
@@ -87,7 +90,7 @@ frateris/
     │   ├── api.ts             # chamadas à API (fetch)
     │   ├── tipos.ts           # tipos que espelham o JSON da API
     │   ├── formatar.ts        # datas, CPF e moeda
-    │   └── componentes/       # telas e componentes
+    │   └── componentes/       # telas e componentes (inclui Aviso.tsx, o aviso de sucesso)
     ├── .env.example
     └── package.json
 ```
@@ -113,14 +116,19 @@ psql --version
 
 ## 5. Passo a passo
 
-Há **duas formas** de executar o sistema:
+Há **duas formas** de executar o sistema. Escolha uma:
 
-| Forma | O que roda na sua máquina | Quando usar |
-|---|---|---|
-| **A. Tudo local** (seções 5.1 a 5.6) | Banco, backend **e** frontend | Desenvolver, testar e tirar prints |
-| **B. Frontend no GitHub Pages** (seção 5.7) | Banco e backend. O frontend é aberto pelo endereço `github.io` | Demonstrar o sistema sem precisar baixar nem rodar o frontend |
+| Forma | O que roda na sua máquina | Endereço do frontend | Quando usar |
+|---|---|---|---|
+| **A. Tudo local** (seções 5.1 a 5.6) | Banco, backend **e** frontend | `http://localhost:5173` | Desenvolver, testar e tirar prints |
+| **B. Frontend no GitHub Pages** (seção 5.7) | Banco e backend. O frontend é aberto pelo `github.io` | `https://borbacassi.github.io/Frontend-TIC-Frateris/` | Demonstrar o sistema sem baixar nem rodar o frontend |
 
-Nas duas formas, o **banco e o backend rodam na sua máquina**: a seção 5.2 a 5.4 vale para ambas.
+Nas duas formas, o **banco e o backend rodam na sua máquina**: as seções 5.1 a 5.4 (código, banco, backend e primeiro usuário) valem para ambas. Só o **frontend** muda:
+
+- **Forma A:** você baixa o frontend e roda `npm run dev` (seção 5.5).
+- **Forma B:** você não baixa nada do frontend, só abre o endereço do GitHub Pages (seção 5.7).
+
+> Na **Forma B**, não é preciso clonar o frontend: pule a segunda linha do `git clone` da seção 5.1 e a seção 5.5.
 
 ### 5.1 Obter o código
 
@@ -131,7 +139,7 @@ mkdir frateris
 cd frateris
 
 git clone https://github.com/marixccs/tic_frateris.git
-git clone <endereço-do-repositório-do-frontend> frateris-frontend
+git clone https://github.com/borbacassi/Frontend-TIC-Frateris.git frateris-frontend
 ```
 
 > Se você recebeu o código em arquivos `.zip`, descompacte cada um em uma pasta, lado a lado, como na seção 3.
@@ -265,7 +273,7 @@ curl -X POST http://localhost:3000/usuarios \
 
 A API responde com status `201` e os dados do usuário (a senha não é devolvida). Todos os campos são obrigatórios, e o `login` e o `cpf` não podem se repetir.
 
-### 5.5 Frontend
+### 5.5 Frontend (Forma A)
 
 Abra **outro terminal**, na pasta `frateris-frontend` (o backend continua rodando no primeiro).
 
@@ -297,7 +305,7 @@ http://localhost:5173
 
 Você deve ver o menu lateral do Frateris (Visão geral, Membros e Grupos). Se aparecer a mensagem *"Não foi possível conectar ao servidor"*, a API não está rodando ou o endereço está errado (veja a seção 10).
 
-### 5.6 Resumo: ordem de execução
+### 5.6 Resumo: ordem de execução (Forma A)
 
 | Ordem | O que | Onde | Comando | Endereço |
 |---|---|---|---|---|
@@ -307,9 +315,9 @@ Você deve ver o menu lateral do Frateris (Visão geral, Membros e Grupos). Se a
 
 Os três precisam estar ligados ao mesmo tempo. Para encerrar o backend e o frontend, use `Ctrl + C` em cada terminal.
 
-### 5.7 Alternativa: frontend publicado no GitHub Pages (backend local)
+### 5.7 Forma B: frontend publicado no GitHub Pages (github.io), backend local
 
-Nesta forma, ninguém precisa baixar nem rodar o frontend: ele é aberto pelo endereço do GitHub Pages, `https://<usuario>.github.io/<nome-do-repositorio>/`. O banco e o backend continuam rodando na máquina de quem vai usar.
+Nesta forma, ninguém precisa baixar nem rodar o frontend: ele é aberto pelo endereço do GitHub Pages, que neste projeto é **https://borbacassi.github.io/Frontend-TIC-Frateris/** (o formato geral é `https://<usuario>.github.io/<nome-do-repositorio>/`). O banco e o backend continuam rodando na máquina de quem vai usar.
 
 **Como funciona**
 
@@ -340,13 +348,13 @@ O GitHub Pages só entrega os arquivos do site. O código do frontend roda **no 
 
 1. Deixe o banco ligado e o backend rodando na sua máquina (seções 5.2 a 5.4): `npm run dev` na pasta `tic_frateris`.
 2. Se o banco for novo, crie o primeiro usuário (seção 5.4).
-3. Abra o endereço do GitHub Pages no navegador, **na mesma máquina em que o backend está rodando**. Use de preferência o **Chrome**.
+3. Abra https://borbacassi.github.io/Frontend-TIC-Frateris/ no navegador, **na mesma máquina em que o backend está rodando**. O site foi testado no Chrome e no Brave; se outro navegador não carregar os dados, use o Chrome.
 4. A visão geral deve carregar os números. Se aparecer *"Não foi possível conectar ao servidor"*, o backend não está rodando nessa máquina.
 
 **Limites desta forma**
 
 - Só funciona para quem tem o backend rodando **na própria máquina**. Quem abrir o site sem o backend ligado vê a mensagem de erro de conexão. Cada pessoa usa o **seu próprio banco**: os dados não são compartilhados entre as máquinas.
-- O Chrome permite que uma página HTTPS chame `localhost`; outros navegadores podem bloquear. Se não funcionar, teste no Chrome.
+- Uma página HTTPS chamando `localhost` depende de o navegador permitir. O Chrome e o Brave funcionaram nos testes do grupo; se outro navegador bloquear, teste no Chrome.
 - Se a API rodar em outra porta (por exemplo, `PORT=3001`), é preciso trocar a variável `VITE_API_URL` e publicar de novo.
 - O site mostra o código da branch `main` **no momento da última publicação**. Alterações no frontend só aparecem depois que o workflow rodar de novo (ele roda a cada envio para a `main`).
 
@@ -403,6 +411,12 @@ Para o site funcionar para qualquer pessoa, sem backend local, a API precisa est
 | `/grupos` | Grupos | Criar, editar e remover grupos |
 
 Qualquer outro endereço mostra a página de "não encontrada".
+
+**Avisos na tela**
+
+- Ao criar, atualizar ou remover um membro ou um grupo, e ao vincular ou desvincular um membro de um grupo, aparece um **aviso verde de sucesso** no canto superior direito, que some sozinho em poucos segundos.
+- Antes de remover um membro ou um grupo, o navegador pede uma **confirmação**.
+- Os erros da API (400, 404 e 409) aparecem em uma **caixa vermelha** com a mensagem devolvida pelo backend.
 
 **API (backend)**
 
@@ -465,7 +479,6 @@ O workflow passa o nome do repositório ao Vite (`VITE_BASE`) e ao roteador, e o
 - Não há exportação de relatórios em PDF ou Excel.
 - O CPF é único no banco, mas não tem validação de formato nem de dígitos verificadores.
 - A situação do membro aceita apenas `ATIVO`, `INATIVO` e `AFASTADO`.
-- O frontend não pede confirmação antes de remover um registro.
 
 O backend tem um detalhamento maior desses pontos no arquivo `README_BACKEND.md`.
 
