@@ -21,6 +21,7 @@ Este guia explica, passo a passo, como instalar e executar o sistema completo: *
    - [5.4 Criar o primeiro usuário](#54-criar-o-primeiro-usuário)
    - [5.5 Frontend](#55-frontend)
    - [5.6 Resumo: ordem de execução](#56-resumo-ordem-de-execução)
+   - [5.7 Alternativa: frontend publicado no GitHub Pages](#57-alternativa-frontend-publicado-no-github-pages-backend-local)
 6. [Variáveis de ambiente](#6-variáveis-de-ambiente)
 7. [Scripts disponíveis](#7-scripts-disponíveis)
 8. [O que o sistema oferece hoje](#8-o-que-o-sistema-oferece-hoje)
@@ -111,6 +112,15 @@ psql --version
 ```
 
 ## 5. Passo a passo
+
+Há **duas formas** de executar o sistema:
+
+| Forma | O que roda na sua máquina | Quando usar |
+|---|---|---|
+| **A. Tudo local** (seções 5.1 a 5.6) | Banco, backend **e** frontend | Desenvolver, testar e tirar prints |
+| **B. Frontend no GitHub Pages** (seção 5.7) | Banco e backend. O frontend é aberto pelo endereço `github.io` | Demonstrar o sistema sem precisar baixar nem rodar o frontend |
+
+Nas duas formas, o **banco e o backend rodam na sua máquina**: a seção 5.2 a 5.4 vale para ambas.
 
 ### 5.1 Obter o código
 
@@ -203,7 +213,7 @@ DATABASE_URL=postgres://postgres:SUA_SENHA@localhost:5432/frateris
 
 Formato: `postgres://USUARIO:SENHA@HOST:PORTA/NOME_DO_BANCO`. Se a senha tiver caracteres especiais (como `@` ou `#`), codifique-os em URL (por exemplo, `@` vira `%40`).
 
-> Confira que o arquivo se chama exatamente `.env`. No Windows, o Bloco de Notas pode salvá-lo como `.env.txt`, e o Prisma não o lê.
+> O `.env` **não vem** no código baixado nem nos arquivos `.zip`, porque contém a senha do banco: só existe o modelo `.env.example`. Cada pessoa cria o seu. Confira que o arquivo se chama exatamente `.env`. No Windows, o Bloco de Notas pode salvá-lo como `.env.txt`, e o Prisma não o lê.
 
 **4. Gere o client do Prisma**
 
@@ -229,6 +239,8 @@ npm run dev
 | http://localhost:3000/docs | documentação Swagger, onde dá para testar todos os endpoints |
 
 Deixe este terminal aberto: a API só responde enquanto o comando estiver rodando.
+
+> **`npm run dev` ou `npm start`?** Para usar e testar, use `npm run dev`: ele roda o código direto, sem compilar. O `npm start` executa a versão **compilada** (`dist/server.js`), que só existe depois de `npm run build`. Sem o build, ele falha com `Cannot find module ... dist/server.js`. E o `build` precisa do `npm run db:generate` feito antes.
 
 ### 5.4 Criar o primeiro usuário
 
@@ -295,6 +307,51 @@ Você deve ver o menu lateral do Frateris (Visão geral, Membros e Grupos). Se a
 
 Os três precisam estar ligados ao mesmo tempo. Para encerrar o backend e o frontend, use `Ctrl + C` em cada terminal.
 
+### 5.7 Alternativa: frontend publicado no GitHub Pages (backend local)
+
+Nesta forma, ninguém precisa baixar nem rodar o frontend: ele é aberto pelo endereço do GitHub Pages, `https://<usuario>.github.io/<nome-do-repositorio>/`. O banco e o backend continuam rodando na máquina de quem vai usar.
+
+**Como funciona**
+
+```
+┌──────────────────────┐        ┌─────────────────────────────────────────────┐
+│   GitHub Pages       │        │              Sua máquina                    │
+│  (arquivos do site)  │        │                                             │
+│  usuario.github.io   │        │  Navegador ──► Backend ──► PostgreSQL       │
+└──────────┬───────────┘        │  (roda o JS)   :3000        :5432           │
+           │ baixa o site       │      ▲                                      │
+           └────────────────────┼──────┘                                      │
+                                └─────────────────────────────────────────────┘
+```
+
+O GitHub Pages só entrega os arquivos do site. O código do frontend roda **no navegador** de quem abriu a página, e as chamadas à API vão para o endereço definido em `VITE_API_URL`. Com o valor `http://localhost:3000`, o `localhost` é a máquina de quem abriu a página, e por isso o backend precisa estar rodando nela.
+
+**Configuração (feita uma vez, por quem mantém o repositório do frontend)**
+
+1. Em **Settings → Pages**, escolha **GitHub Actions** como *Source*.
+2. Vá em **Settings → Secrets and variables → Actions** e abra a aba **Variables** (não a de *Secrets*).
+3. Clique em **New repository variable** e crie:
+   - Nome: `VITE_API_URL`
+   - Valor: `http://localhost:3000` (sem barra no final)
+4. Vá em **Actions → Publicar no GitHub Pages → Run workflow** para publicar de novo. A variável só passa a valer **quando o site é gerado outra vez**; alterá-la sem rodar o workflow não muda nada.
+5. Quando o workflow ficar verde, o site está no ar no endereço do Pages.
+
+**Uso (por qualquer integrante)**
+
+1. Deixe o banco ligado e o backend rodando na sua máquina (seções 5.2 a 5.4): `npm run dev` na pasta `tic_frateris`.
+2. Se o banco for novo, crie o primeiro usuário (seção 5.4).
+3. Abra o endereço do GitHub Pages no navegador, **na mesma máquina em que o backend está rodando**. Use de preferência o **Chrome**.
+4. A visão geral deve carregar os números. Se aparecer *"Não foi possível conectar ao servidor"*, o backend não está rodando nessa máquina.
+
+**Limites desta forma**
+
+- Só funciona para quem tem o backend rodando **na própria máquina**. Quem abrir o site sem o backend ligado vê a mensagem de erro de conexão. Cada pessoa usa o **seu próprio banco**: os dados não são compartilhados entre as máquinas.
+- O Chrome permite que uma página HTTPS chame `localhost`; outros navegadores podem bloquear. Se não funcionar, teste no Chrome.
+- Se a API rodar em outra porta (por exemplo, `PORT=3001`), é preciso trocar a variável `VITE_API_URL` e publicar de novo.
+- O site mostra o código da branch `main` **no momento da última publicação**. Alterações no frontend só aparecem depois que o workflow rodar de novo (ele roda a cada envio para a `main`).
+
+Para o site funcionar para qualquer pessoa, sem backend local, a API precisa estar hospedada na nuvem. Veja a seção 9.
+
 ## 6. Variáveis de ambiente
 
 **Backend** (`tic_frateris/.env`)
@@ -308,7 +365,7 @@ Os três precisam estar ligados ao mesmo tempo. Para encerrar o backend e o fron
 
 | Variável | Obrigatória | Padrão | Descrição |
 |---|---|---|---|
-| `VITE_API_URL` | Não | `http://localhost:3000` | Endereço da API, sem barra no final |
+| `VITE_API_URL` | Não | `http://localhost:3000` | Endereço da API, sem barra no final. Se estiver vazia ou ausente, vale o padrão |
 | `VITE_BASE` | Não | `/` | Caminho base do site. Usado na publicação no GitHub Pages |
 
 > Nunca envie o arquivo `.env` ao GitHub: ele tem a senha do banco. Ele já está no `.gitignore`.
@@ -373,14 +430,22 @@ O repositório do frontend inclui o workflow `.github/workflows/deploy.yml`, que
 
 O workflow passa o nome do repositório ao Vite (`VITE_BASE`) e ao roteador, e o comando de build copia `index.html` para `404.html`, para que atualizar a página (F5) em um endereço como `/membros` continue funcionando.
 
-> ⚠️ **O GitHub Pages hospeda só arquivos estáticos. A API não roda lá.** Para a página publicada funcionar para qualquer pessoa, a API precisa estar hospedada em outro serviço, com endereço **HTTPS**. Depois, em **Settings → Secrets and variables → Actions → Variables**, crie a variável `VITE_API_URL` com o endereço público da API (sem barra no final) e rode o workflow de novo. Sem isso, a página publicada tenta falar com `localhost:3000` e só funciona no computador em que o backend estiver rodando.
+> ⚠️ **O GitHub Pages hospeda só arquivos estáticos. A API não roda lá.** Há dois cenários:
+>
+> - **API na máquina de cada pessoa:** crie a variável `VITE_API_URL` com `http://localhost:3000` e publique de novo. É a forma da seção 5.7: serve para demonstrar, mas só funciona para quem tem o backend rodando.
+> - **API hospedada na nuvem (para qualquer pessoa usar):** hospede o backend e o PostgreSQL em outro serviço, com endereço **HTTPS** (o Pages é HTTPS, e o navegador bloqueia chamar uma API HTTP a partir dele). Depois, em **Settings → Secrets and variables → Actions → Variables**, crie a variável `VITE_API_URL` com o endereço público da API (sem barra no final) e rode o workflow de novo.
+>
+> Se a variável não existir, o site publicado usa `http://localhost:3000`, como no primeiro cenário.
 
 ## 10. Solução de problemas
 
 | Problema | Causa provável | Como resolver |
 |---|---|---|
 | *"Não foi possível conectar ao servidor"* no frontend (ou `Failed to fetch` no console) | A API está desligada, em outra porta ou em outro endereço | Confirme que o `npm run dev` do backend está rodando e abra http://localhost:3000. Se a porta for outra, defina `VITE_API_URL` no frontend |
+| `Cannot find module '../generated/prisma/client'` (e erros `Parameter 'tx' implicitly has an 'any' type`) ao rodar `npm run build` | O client do Prisma não foi gerado. Os erros de `tx` são consequência desse | Rode `npm run db:generate` e depois o `build` |
+| `Cannot find module '...\dist\server.js'` ao rodar `npm start` | O `npm start` usa a versão compilada, e a pasta `dist` ainda não existe | Rode `npm run build` antes, ou use `npm run dev` |
 | Erro ao iniciar o backend por falta de `generated/prisma` | O client do Prisma não foi gerado | Rode `npm run db:generate` |
+| *"Não foi possível conectar ao servidor"* na página do GitHub Pages | O backend não está rodando na máquina de quem abriu a página, ou a variável `VITE_API_URL` não foi definida e o site não foi publicado de novo | Ligue o backend (`npm run dev`), use o Chrome e confira a seção 5.7 |
 | `password authentication failed` ou `database "frateris" does not exist` | `DATABASE_URL` com usuário, senha ou nome de banco errados | Corrija a `DATABASE_URL` no `.env` e reinicie o backend |
 | A `DATABASE_URL` parece correta, mas o Prisma não a encontra | O arquivo foi salvo como `.env.txt` ou fora da pasta do backend | Renomeie para `.env` e deixe-o na raiz de `tic_frateris` |
 | `relation "pessoa" does not exist` (ou outra tabela) | As tabelas não foram criadas no banco | Faça a seção 5.2 (restaurar o backup ou `npx prisma db push` em banco vazio) |
