@@ -26,7 +26,7 @@ Consome a API do repositório do backend (Node.js + Express + Prisma).
 
 ## Como rodar
 
-1. Suba o backend [link aqui](https://github.com/marixccs/tic_frateris) (porta 3000) e o PostgreSQL.
+1. Suba o backend [neste link](https://github.com/marixccs/tic_frateris) (porta 3000) e o PostgreSQL.
 2. Neste projeto:
    ```
    npm install
