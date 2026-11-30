@@ -38,25 +38,6 @@ Consome a API do repositório do backend (Node.js + Express + Prisma).
 A API precisa ter ao menos **um usuário cadastrado** (`POST /usuarios`), porque os formulários de membro e de
 grupo pedem "cadastrado por" / "criado por" / "administrador".
 
-## Publicar no GitHub Pages
+## GitHub Pages
 
-1. Crie um repositório no GitHub e envie este projeto (branch `main`).
-2. Em **Settings → Pages**, em *Source*, escolha **GitHub Actions**.
-3. Em **Settings → Secrets and variables → Actions → Variables**, crie `VITE_API_URL` com o endereço público
-   da API (ex.: `https://minha-api.onrender.com`). Sem isso o site abre, mas mostrará
-   "Não foi possível conectar ao servidor".
-4. A cada push na `main`, o workflow `.github/workflows/deploy.yml` faz o build e publica em
-   `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
-
-Observações importantes:
-
-- O GitHub Pages hospeda só arquivos estáticos. **A API não roda lá**: ela precisa estar hospedada em outro
-  lugar (Render, Railway, VPS etc.) com HTTPS e com o banco PostgreSQL.
-- O backend já usa `cors()`, então aceita chamadas vindas do domínio `github.io`.
-- O `build` copia `index.html` para `404.html` para que rotas como `/membros` funcionem ao recarregar a página.
-- Para testar localmente apenas o visual do build: `npm run build && npm run preview`.
-
-## Observação sobre a API
-
-A API ainda não tem login nem autenticação. Não exponha publicamente uma API com dados reais antes de
-implementar essa camada.
+Por não possuir login ou autenticação, a API não foi exposta no Pages, sendo possível visualizar somente o front-end de forma parcial.
